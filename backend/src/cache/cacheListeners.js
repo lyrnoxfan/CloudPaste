@@ -49,16 +49,19 @@ const resolveMountsByStorageConfig = async (db, storageConfigId) => {
   }
 
   try {
+    // storage_configs 已统一承载所有存储类型（S3/WEBDAV/ONEDRIVE/...），
+    // 挂载点通过 storage_config_id 关联配置，不能再用 storage_type = 'S3' 过滤，
+    // 否则非 S3 配置的挂载目录缓存/搜索缓存无法失效，导致目录列表长期返回旧数据。
     const result = await db
       .prepare(
         `SELECT id FROM storage_mounts
-         WHERE storage_type = 'S3' AND storage_config_id = ?`
+         WHERE storage_config_id = ?`
       )
       .bind(storageConfigId)
       .all();
     return result?.results?.map((row) => row.id).filter(Boolean) ?? [];
   } catch (error) {
-    console.warn("resolveMountsByS3Config failed", error);
+    console.warn("resolveMountsByStorageConfig failed", error);
     return [];
   }
 };

@@ -124,7 +124,8 @@ export class SystemRepository extends BaseRepository {
     let totalCleaned = 0;
 
     // 使用PasteRepository的专门方法清理过期文本分享
-    const PasteRepository = require("./PasteRepository");
+    // 注意：本项目为 ESM（package.json "type": "module"），不能使用 require()
+    const { PasteRepository } = await import("./PasteRepository.js");
     const pasteRepo = new PasteRepository(this.db);
 
     const expiredPastesResult = await pasteRepo.deleteExpired(now);
@@ -132,7 +133,7 @@ export class SystemRepository extends BaseRepository {
     totalCleaned += pastesCount;
 
     // 使用ApiKeyRepository的专门方法清理过期API密钥
-    const ApiKeyRepository = require("./ApiKeyRepository");
+    const { ApiKeyRepository } = await import("./ApiKeyRepository.js");
     const apiKeyRepo = new ApiKeyRepository(this.db);
 
     const expiredApiKeysResult = await apiKeyRepo.deleteExpired(now);
