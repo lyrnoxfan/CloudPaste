@@ -548,13 +548,14 @@ export class FsSearchIndexStore {
       mount_id: String(r.mount_id || ""),
     }));
 
+    // 注意：统计总数时不能传入 cursorObj，否则 COUNT 会带上 keyset 游标条件，
+    // 导致分页后 total 变成“游标之后的剩余数”（每翻一页都变小），而不是全部匹配数。
     const { sql: countSql, bind: countBind } = this.dialect.buildCountSql({
       query,
       allowedMountIds,
       scope,
       mountId: params?.mountId ? String(params.mountId) : "",
       pathPrefix: params?.pathPrefix ? String(params.pathPrefix) : "",
-      cursorObj,
     });
     const countRow = await this.db.prepare(countSql).bind(...countBind).first();
     const total = Number(countRow?.total || 0);

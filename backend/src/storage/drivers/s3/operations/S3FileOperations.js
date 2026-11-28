@@ -189,11 +189,22 @@ export class S3FileOperations {
             // 检查是否为目录：基于ContentType判断
             const isDirectory = getResponse.ContentType === "application/x-directory";
 
+            // GET 使用了 Range: bytes=0-0，此时 ContentLength 只是“返回的分片长度(1)”，
+            // 并非对象真实大小；真实大小在 ContentRange 里（形如 "bytes 0-0/12345"）。
+            let resolvedSize = getResponse.ContentLength || 0;
+            if (!isDirectory && typeof getResponse.ContentRange === "string") {
+              const rangeMatch = getResponse.ContentRange.match(/\/(\d+)\s*$/);
+              if (rangeMatch) {
+                const totalSize = Number(rangeMatch[1]);
+                if (Number.isFinite(totalSize)) resolvedSize = totalSize;
+              }
+            }
+
             const info = await buildFileInfo({
               fsPath: path,
               name: fileName,
               isDirectory,
-              size: isDirectory ? null : getResponse.ContentLength || 0,
+              size: isDirectory ? null : resolvedSize,
               modified: getResponse.LastModified ? getResponse.LastModified : null,
               mimetype: getResponse.ContentType || "application/octet-stream",
               mount,

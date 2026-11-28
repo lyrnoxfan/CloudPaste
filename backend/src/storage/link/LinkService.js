@@ -366,7 +366,8 @@ export class LinkService {
             subPath,
             request: options.request || null,
             userType,
-            userId: userType === "ADMIN" ? userIdOrInfo : userIdOrInfo?.id || null,
+            // 注意：UserType.ADMIN 的值是 "admin"（小写），不能用字面量 "ADMIN" 比较
+            userId: userType === UserType.ADMIN ? userIdOrInfo : userIdOrInfo?.id || null,
             mount,
           });
           if (upstream && upstream.url) {
